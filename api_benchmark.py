@@ -1,3 +1,9 @@
+"""
+Гибкий бенчмарк API: N запросов на каждый роут, статистика времени ответа, диаграммы.
+Запуск: python api_benchmark.py
+Или:    python api_benchmark.py --urls "https://..." "https://..." --requests 500
+"""
+
 import time
 import argparse
 import json
@@ -22,6 +28,7 @@ except ImportError:
 
 @dataclass
 class RouteStats:
+    """Статистика по одному роуту."""
     url: str
     request_count: int
     times_ms: List[float] = field(default_factory=list)
@@ -44,6 +51,7 @@ class RouteStats:
         return len(self.times_ms)
 
     def short_label(self, max_len: int = 40) -> str:
+        """Короткая подпись для графика (без длинного query string)."""
         from urllib.parse import urlparse
         p = urlparse(self.url)
         path = (p.netloc or "") + (p.path or "")
@@ -53,6 +61,7 @@ class RouteStats:
 
 
 def load_urls_from_config(path: str) -> List[str]:
+    """Загрузить список URL из JSON-файла. Формат: {"urls": ["...", "..."]} или ["...", "..."]."""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if isinstance(data, list):
@@ -69,6 +78,7 @@ def run_requests(
     method: str = "GET",
     headers: Optional[dict] = None,
 ) -> RouteStats:
+    """Выполнить count запросов к url и собрать статистику времени (мс)."""
     stats = RouteStats(url=url, request_count=count)
     session = requests.Session()
     if headers:
@@ -87,6 +97,7 @@ def run_requests(
 
 
 def plot_stats(all_stats: List[RouteStats], output_path: str = "api_benchmark.png") -> None:
+    """Построить диаграмму: по каждому роуту — min/avg/max и количество запросов."""
     if not all_stats:
         return
 
@@ -134,6 +145,7 @@ def plot_stats(all_stats: List[RouteStats], output_path: str = "api_benchmark.pn
 
 
 def print_report(all_stats: List[RouteStats]) -> None:
+    """Вывести текстовый отчёт в консоль."""
     print("\n" + "=" * 70)
     print("СТАТИСТИКА ОТВЕТОВ API")
     print("=" * 70)
@@ -163,7 +175,7 @@ def main():
     parser.add_argument(
         "--requests", "-n",
         type=int,
-        default=1500,
+        default=1500,  # <-- здесь меняй кол-во запросов на каждый роут
         help="Количество запросов на каждый роут (по умолчанию 1000)",
     )
     parser.add_argument(
@@ -193,6 +205,7 @@ def main():
     elif args.config:
         urls = load_urls_from_config(args.config)
     else:
+        # По умолчанию используем routes_config.json, если он существует
         config_path = "routes_config.json"
         if Path(config_path).exists():
             try:
