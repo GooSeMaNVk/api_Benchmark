@@ -1,0 +1,7 @@
+{
+  "urls": [
+    "https://api.chesnok.bet/site/presentation/v2/templates.json?lang=ru",
+    "https://api.chesnok.bet/api/v1/lottery/draws/enabled",
+    "https://strapi.karamba.cloud/api/registration-banners?filters%5Bbrands%5D%5Bname%5D%5B%24eqi%5D=chesnok&filters%5Bregions%5D%5Bname%5D%5B%24eqi%5D=kg&locale=ru&pagination%5BpageSize%5D=25&populate=image&populate=pattern"
+  ]
+}
