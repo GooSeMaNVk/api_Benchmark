@@ -164,7 +164,7 @@ def main():
     parser.add_argument(
         "--requests", "-n",
         type=int,
-        default=1500,  # <-- здесь меняй кол-во запросов на каждый роут
+        default=1500,
         help="Количество запросов на каждый роут (по умолчанию 1000)",
     )
     parser.add_argument(
